@@ -1,7 +1,3 @@
-// "command arg arg"
-
-use rustyline::At;
-
 const CREDITS: &str = include_str!("../CREDITS.txt");
 
 pub enum Command {
@@ -31,7 +27,7 @@ pub fn parse(line: &str) -> anyhow::Result<Command> {
 
             let process = match next.parse::<u32>() {
                 Ok(p) => AttachTarget::Pid(p),
-                Err(_) => AttachTarget::Name((next.to_string())),
+                Err(_) => AttachTarget::Name(next.to_string()),
             };
 
             Ok(Command::Attach(process))
