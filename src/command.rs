@@ -20,10 +20,11 @@ pub fn parse(line: &str) -> anyhow::Result<Command> {
         Some("help") => Ok(Command::Help),
         Some("quit") => Ok(Command::Quit),
         Some("attach") => {
-            let next = match parts.next() {
-                Some(w) => w,
-                None => anyhow::bail!("attach needs an arg (pid or executable name)"),
-            };
+            let next = parts.collect::<Vec<_>>().join(" ");
+
+            if next.is_empty() {
+                anyhow::bail!("attach must be called with a PID or EXE name");
+            }
 
             let process = match next.parse::<u32>() {
                 Ok(p) => AttachTarget::Pid(p),
