@@ -24,7 +24,16 @@ impl Session {
             }
 
             AttachTarget::Name(n) => {
-                anyhow::bail!("Not supported yet.");
+                let pids = process::find_by_name(n)?;
+
+                match pids.as_slice() {
+                    [] => anyhow::bail!("No matches for name {n}"),
+                    // This recursion is OK because it can only go one layer deep (giving it a PID and not a name)
+                    [single] => self.attach(&AttachTarget::Pid(*single)),
+                    multiple => anyhow::bail!(
+                        "Many PIDs found for {n}! Found these (pick one and rerun): {multiple:?}"
+                    ),
+                }
             }
         }
     }

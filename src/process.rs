@@ -9,6 +9,8 @@ use windows::{
     },
 };
 
+use sysinfo;
+
 pub struct Process {
     handle: HANDLE,
     pid: u32,
@@ -31,4 +33,19 @@ pub fn open(pid: u32) -> anyhow::Result<Process> {
     let handle = unsafe { OpenProcess(access, false, pid) }?;
 
     Ok(Process { handle, pid })
+}
+
+pub fn find_by_name(name: &str) -> anyhow::Result<Vec<u32>> {
+    let mut sys = sysinfo::System::new()?;
+    let mut pids: Vec<u32> = Vec::new();
+
+    sys.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
+
+    for (pid, proc) in sys.processes() {
+        if proc.name().eq_ignore_ascii_case(name) {
+            pids.push(pid.as_u32());
+        }
+    }
+
+    Ok(pids)
 }
