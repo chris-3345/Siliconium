@@ -8,4 +8,5 @@ default-run = "siliconium"
 [dependencies]
 anyhow = "1.0.105"
 rustyline = "19.0.0"
+sysinfo = { version = "0.40.5", default-features = false, features = ["system"] }
 windows = { version = "0.101.0", features = ["Win32_Foundation", "Win32_System_Threading"] }
