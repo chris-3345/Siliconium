@@ -6,3 +6,5 @@ license = "GPL-3.0-or-later"
 default-run = "siliconium"
 
 [dependencies]
+anyhow = "1.0.105"
+rustyline = "19.0.0"
