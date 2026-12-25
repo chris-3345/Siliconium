@@ -1,5 +1,31 @@
 use crate::command::AttachTarget;
+use crate::process;
 
-pub fn attach(target: &AttachTarget) {
-    println!("PLACEHOLDER");
+pub struct Session {
+    process: Option<process::Process>,
+}
+
+impl Session {
+    pub fn new() -> Session {
+        Session { process: None }
+    }
+
+    pub fn attach(&mut self, target: &AttachTarget) -> anyhow::Result<()> {
+        match target {
+            AttachTarget::Pid(p) => {
+                if *p == std::process::id() {
+                    anyhow::bail!("Cannot target this instance of Siliconium");
+                }
+
+                let proc = process::open(*p)?;
+                self.process = Some(proc);
+                println!("Attached to PID: {p}");
+                Ok(())
+            }
+
+            AttachTarget::Name(n) => {
+                anyhow::bail!("Not supported yet.");
+            }
+        }
+    }
 }

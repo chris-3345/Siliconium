@@ -1,13 +1,15 @@
 mod command;
+mod process;
 mod session;
 
-use crate::command::Command;
+use crate::{command::Command, session::Session};
 
 use anyhow;
 use rustyline::{DefaultEditor, error::ReadlineError};
 
 fn main() -> anyhow::Result<()> {
     let mut editor = DefaultEditor::new()?;
+    let mut session = Session::new();
     loop {
         let line = match editor.readline("> ") {
             Ok(line) => line,
@@ -35,7 +37,11 @@ fn main() -> anyhow::Result<()> {
 
         match cmd {
             Command::License => println!("{}", command::licenses()),
-            Command::Attach(target) => session::attach(&target),
+            Command::Attach(target) => {
+                if let Err(e) = session.attach(&target) {
+                    eprintln!("Couldn't attach! Error: {e}");
+                }
+            }
             Command::Help => println!("{}", command::help()),
             Command::Quit => break,
         }
