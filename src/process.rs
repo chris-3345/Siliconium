@@ -2,6 +2,7 @@ use windows::{
     self,
     Win32::{
         Foundation::{CloseHandle, HANDLE},
+        System::Diagnostics::Debug::ReadProcessMemory,
         System::Threading::{
             OpenProcess, PROCESS_QUERY_INFORMATION, PROCESS_VM_OPERATION, PROCESS_VM_READ,
             PROCESS_VM_WRITE,
@@ -10,6 +11,8 @@ use windows::{
 };
 
 use sysinfo;
+
+use std::os::raw::c_void;
 
 pub struct Process {
     handle: HANDLE,
@@ -21,6 +24,27 @@ impl Drop for Process {
         // SAFETY: handle came from a successful OpenProcess. It's private and never
         // copied out of this struct, and drop runs once so it's only closed here.
         let _ = unsafe { CloseHandle(self.handle) };
+    }
+}
+
+impl Process {
+    pub fn read_i32(&self, addr: usize) -> anyhow::Result<i32> {
+        let mut buffer = [0u8; 4];
+
+        // SAFETY: buffer is writable, outlives the call, and is exactly as long as the
+        // size we pass. addr is only looked up in the target process, so a bad one
+        // comes back as an Err.
+        let _ = unsafe {
+            ReadProcessMemory(
+                self.handle,
+                addr as *const c_void,
+                buffer.as_mut_ptr().cast::<c_void>(),
+                4,
+                None,
+            )
+        }?;
+
+        Ok(i32::from_le_bytes(buffer))
     }
 }
 

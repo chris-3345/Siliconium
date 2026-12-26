@@ -37,4 +37,12 @@ impl Session {
             }
         }
     }
+
+    pub fn read(&self, addr: usize) -> anyhow::Result<i32> {
+        let Some(proc) = &self.process else {
+            anyhow::bail!("not attached to a process");
+        };
+
+        proc.read_i32(addr)
+    }
 }

@@ -1,3 +1,5 @@
+use anyhow::Context;
+
 const CREDITS: &str = include_str!("../CREDITS.txt");
 
 pub enum Command {
@@ -5,6 +7,7 @@ pub enum Command {
     Attach(AttachTarget),
     Help,
     Quit,
+    Read(usize),
 }
 
 pub enum AttachTarget {
@@ -19,6 +22,14 @@ pub fn parse(line: &str) -> anyhow::Result<Command> {
         Some("licenses") => Ok(Command::License),
         Some("help") => Ok(Command::Help),
         Some("quit") => Ok(Command::Quit),
+        Some("read") => {
+            let Some(part) = parts.next() else {
+                anyhow::bail!("read must be called with an address");
+            };
+            let addr = parse_address(part)?;
+
+            Ok(Command::Read(addr))
+        }
         Some("attach") => {
             let next = parts.collect::<Vec<_>>().join(" ");
 
@@ -57,4 +68,11 @@ pub fn help() -> &'static str {
       attach target.exe
       attach 1234
     "
+}
+
+fn parse_address(text: &str) -> anyhow::Result<usize> {
+    let addr_s = text.strip_prefix("0x").context("Must start with 0x")?;
+    let addr = usize::from_str_radix(addr_s, 16)?;
+
+    Ok(addr)
 }

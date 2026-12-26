@@ -37,6 +37,10 @@ fn main() -> anyhow::Result<()> {
 
         match cmd {
             Command::License => println!("{}", command::licenses()),
+            Command::Read(addr) => match session.read(addr) {
+                Ok(r) => println!("{r}"),
+                Err(e) => eprintln!("Couldn't read. Error: {e}"),
+            },
             Command::Attach(target) => {
                 if let Err(e) = session.attach(&target) {
                     eprintln!("Couldn't attach! Error: {e}");
