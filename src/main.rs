@@ -46,6 +46,10 @@ fn main() -> anyhow::Result<()> {
                     eprintln!("Couldn't attach! Error: {e}");
                 }
             }
+            Command::Set { addr, val } => match session.set(addr, val) {
+                Ok(w) => println!("Set {addr:#x} to {val} (in memory: {w})"),
+                Err(e) => eprintln!("Error: {e:#}"),
+            },
             Command::Help => println!("{}", command::help()),
             Command::Quit => break,
         }

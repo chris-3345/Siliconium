@@ -1,6 +1,8 @@
 use crate::command::AttachTarget;
 use crate::process;
 
+use anyhow::Context;
+
 pub struct Session {
     process: Option<process::Process>,
 }
@@ -42,6 +44,18 @@ impl Session {
         let Some(proc) = &self.process else {
             anyhow::bail!("not attached to a process");
         };
+
+        proc.read_i32(addr)
+    }
+
+    pub fn set(&self, addr: usize, val: i32) -> anyhow::Result<i32> {
+        let Some(proc) = &self.process else {
+            anyhow::bail!("not attached to a process");
+        };
+
+        proc.write_i32(addr, val).context(format!(
+            "couldn't write value {val} to process at address {addr:#x}",
+        ))?;
 
         proc.read_i32(addr)
     }

@@ -8,6 +8,7 @@ pub enum Command {
     Help,
     Quit,
     Read(usize),
+    Set { addr: usize, val: i32 },
 }
 
 pub enum AttachTarget {
@@ -22,6 +23,19 @@ pub fn parse(line: &str) -> anyhow::Result<Command> {
         Some("licenses") => Ok(Command::License),
         Some("help") => Ok(Command::Help),
         Some("quit") => Ok(Command::Quit),
+        Some("set") => {
+            let Some(address) = parts.next() else {
+                anyhow::bail!("set must be called with an address");
+            };
+            let addr = parse_address(address)?;
+
+            let Some(value) = parts.next() else {
+                anyhow::bail!("set must be called with a value");
+            };
+            let val = value.parse::<i32>()?;
+
+            Ok(Command::Set { addr, val })
+        }
         Some("read") => {
             let Some(part) = parts.next() else {
                 anyhow::bail!("read must be called with an address");

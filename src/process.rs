@@ -2,7 +2,7 @@ use windows::{
     self,
     Win32::{
         Foundation::{CloseHandle, HANDLE},
-        System::Diagnostics::Debug::ReadProcessMemory,
+        System::Diagnostics::Debug::{ReadProcessMemory, WriteProcessMemory},
         System::Threading::{
             OpenProcess, PROCESS_QUERY_INFORMATION, PROCESS_VM_OPERATION, PROCESS_VM_READ,
             PROCESS_VM_WRITE,
@@ -39,12 +39,31 @@ impl Process {
                 self.handle,
                 addr as *const c_void,
                 buffer.as_mut_ptr().cast::<c_void>(),
-                4,
+                buffer.len(),
                 None,
             )
         }?;
 
         Ok(i32::from_le_bytes(buffer))
+    }
+
+    pub fn write_i32(&self, addr: usize, val: i32) -> anyhow::Result<()> {
+        let buffer = val.to_le_bytes();
+
+        // SAFETY: buffer is initialized, outlives the call, and is exactly as long as the
+        // size we pass. Windows only reads from it. addr is only looked up in the target
+        // process, which is never this one, so a bad one can't corrupt our memory.
+        let _ = unsafe {
+            WriteProcessMemory(
+                self.handle,
+                addr as *const c_void,
+                buffer.as_ptr().cast::<c_void>(),
+                buffer.len(),
+                None,
+            )
+        }?;
+
+        Ok(())
     }
 }
 
