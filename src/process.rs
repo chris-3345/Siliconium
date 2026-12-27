@@ -2,10 +2,13 @@ use windows::{
     self,
     Win32::{
         Foundation::{CloseHandle, HANDLE},
-        System::Diagnostics::Debug::{ReadProcessMemory, WriteProcessMemory},
-        System::Threading::{
-            OpenProcess, PROCESS_QUERY_INFORMATION, PROCESS_VM_OPERATION, PROCESS_VM_READ,
-            PROCESS_VM_WRITE,
+        System::{
+            Diagnostics::Debug::{ReadProcessMemory, WriteProcessMemory},
+            Memory::{MEMORY_BASIC_INFORMATION, VirtualQueryEx},
+            Threading::{
+                OpenProcess, PROCESS_QUERY_INFORMATION, PROCESS_VM_OPERATION, PROCESS_VM_READ,
+                PROCESS_VM_WRITE,
+            },
         },
     },
 };
@@ -28,6 +31,28 @@ impl Drop for Process {
 }
 
 impl Process {
+    pub fn query(&self, addr: usize) -> Option<MEMORY_BASIC_INFORMATION> {
+        let mut buffer = MEMORY_BASIC_INFORMATION::default();
+        let pointer: *mut MEMORY_BASIC_INFORMATION = &raw mut buffer;
+
+        // SAFETY: buffer is writable, outlives the call, and is exactly as long as the
+        // size we pass. addr is only looked up in the target process, so a bad one
+        // makes the call return 0, which we check below.
+        let result = unsafe {
+            VirtualQueryEx(
+                self.handle,
+                Some(addr as *const c_void),
+                pointer,
+                size_of::<MEMORY_BASIC_INFORMATION>(),
+            )
+        };
+
+        if result == 0 {
+            return None;
+        }
+
+        Some(buffer)
+    }
     pub fn read_i32(&self, addr: usize) -> anyhow::Result<i32> {
         let mut buffer = [0u8; 4];
 
