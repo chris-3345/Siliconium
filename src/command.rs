@@ -74,6 +74,8 @@ pub fn help() -> &'static str {
 
     Commands:
       attach <name or pid>   Attach to a running process
+      read <addr>            Read an i32 from the attached process
+      set <addr> <value>     Write an i32 to the attached process
       licenses               Show license info and credits
       help                   Show this help
       quit                   Exit siliconium
@@ -81,6 +83,8 @@ pub fn help() -> &'static str {
     Examples:
       attach target.exe
       attach 1234
+      read 0x1f4a2b3c4d0
+      set 0x1f4a2b3c4d0 9001
     "
 }
 

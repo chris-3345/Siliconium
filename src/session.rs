@@ -58,5 +58,6 @@ impl Session {
         ))?;
 
         proc.read_i32(addr)
+            .context("wrote value, but couldn't read it")
     }
 }
